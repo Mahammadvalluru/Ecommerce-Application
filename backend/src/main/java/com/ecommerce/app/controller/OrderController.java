@@ -14,6 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -32,10 +33,11 @@ public class OrderController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<OrderDto.OrderListResponse>>> getMyOrders(
+    public ResponseEntity<ApiResponse<List<OrderDto.OrderListResponse>>> getMyOrders(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.success(orderService.getUserOrders(principal.getId(), page, size)));
+        Page<OrderDto.OrderListResponse> orders = orderService.getUserOrders(principal.getId(), page, size);
+        return ResponseEntity.ok(ApiResponse.success(orders.getContent()));
     }
 
     @GetMapping("/{id}")

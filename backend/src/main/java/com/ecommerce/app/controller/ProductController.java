@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/products")
@@ -23,7 +24,7 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<ProductDto.ProductListResponse>>> getProducts(
+    public ResponseEntity<ApiResponse<List<ProductDto.ProductListResponse>>> getProducts(
             @RequestParam(required = false) String search, @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) BigDecimal minPrice, @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) Integer minRating, @RequestParam(required = false) Boolean inStock,
@@ -76,9 +77,10 @@ public class ProductController {
 
     @GetMapping("/seller/me")
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
-    public ResponseEntity<ApiResponse<Page<ProductDto.ProductListResponse>>> getMyProducts(
+    public ResponseEntity<ApiResponse<List<ProductDto.ProductListResponse>>> getMyProducts(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "12") int size) {
-        return ResponseEntity.ok(ApiResponse.success(productService.getSellerProducts(principal.getId(), page, size)));
+        Page<ProductDto.ProductListResponse> products = productService.getSellerProducts(principal.getId(), page, size);
+        return ResponseEntity.ok(ApiResponse.success(products.getContent()));
     }
 }

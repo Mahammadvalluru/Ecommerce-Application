@@ -45,23 +45,17 @@ public class AdminController {
     }
 
     @GetMapping("/orders")
-    public ResponseEntity<ApiResponse<Page<OrderDto.OrderListResponse>>> getAllOrders(
+    public ResponseEntity<ApiResponse<List<OrderDto.OrderListResponse>>> getAllOrders(
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return ResponseEntity.ok(ApiResponse.success(orderService.getAllOrders(status, page, size)));
+        Page<OrderDto.OrderListResponse> orders = orderService.getAllOrders(status, page, size);
+        return ResponseEntity.ok(ApiResponse.success(orders.getContent()));
     }
 
     @PutMapping("/orders/{id}/status")
     public ResponseEntity<ApiResponse<OrderDto.OrderResponse>> updateOrderStatus(
             @PathVariable Long id, @Valid @RequestBody OrderDto.UpdateStatusRequest request) {
         return ResponseEntity.ok(ApiResponse.success(orderService.updateStatus(id, request.getStatus(), request.getReason())));
-    }
-
-    @PostMapping("/orders/{id}/refund")
-    public ResponseEntity<ApiResponse<Void>> refundOrder(
-            @PathVariable Long id, @RequestParam(required = false) String reason) throws Exception {
-        PaymentService paymentService = null; // injected via constructor in full impl
-        return ResponseEntity.ok(ApiResponse.success("Refund initiated", null));
     }
 
     // Coupon management
